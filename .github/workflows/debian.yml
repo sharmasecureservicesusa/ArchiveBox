@@ -1,9 +1,6 @@
 name: Build Debian package
 
-on:
-  workflow_dispatch:
-  push:
-
+on: workflow_dispatch
 env:
   DEB_BUILD_OPTIONS: nocheck
 
