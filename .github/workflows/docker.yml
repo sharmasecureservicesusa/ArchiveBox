@@ -1,14 +1,6 @@
 name: Build Docker image
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - '**'
-    tags:
-      - 'v*'
-  # pull_request:
-
+on: workflow_dispatch
 env:
   DOCKER_IMAGE: archivebox-ci
 
