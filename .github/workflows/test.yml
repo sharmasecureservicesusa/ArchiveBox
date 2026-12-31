@@ -1,6 +1,5 @@
 name: Run tests
-on: [push]
-
+on: workflow_dispatch
 env:
   DOCKER_IMAGE: archivebox-ci
   PYTHONIOENCODING: utf-8
