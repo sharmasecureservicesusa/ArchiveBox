@@ -61,7 +61,8 @@ def test_search_waits_for_final_table(live_server, admin_user, crawl, browser_ru
         editor.fill("zoneinfo")
         editor.press("Enter")
         status = page.locator(".archivebox-search-stream-status")
-        expect(status).to_contain_text("Awaiting first byte")
+        # No backend or deadline is known before the manual search responds.
+        expect(status).to_have_text("0s")
         expect(status.get_by_role("progressbar")).to_have_js_property("position", -1)
         # Observe the real response during transfer, rather than racing to
         # measure the DOM after the result or requiring a separate HTTP fetch.
@@ -69,7 +70,8 @@ def test_search_waits_for_final_table(live_server, admin_user, crawl, browser_ru
             const form = document.getElementById('changelist-search');
             const status = document.querySelector('.archivebox-search-stream-status');
             const table = document.getElementById('result_list');
-            if (!table || !status || status.hidden || status.textContent.trim() !== 'Loading results…') return;
+            if (!table || !status || status.hidden || status.firstElementChild?.textContent !== 'Loading results…') return;
+            if (!/^[0-9]+s$/.test(status.querySelector('.search-phase-time')?.textContent)) return;
             if (form.getAttribute('aria-busy') !== 'true') return;
             return [status.getBoundingClientRect().toJSON(), table.getBoundingClientRect().toJSON()];
         }""").json_value()

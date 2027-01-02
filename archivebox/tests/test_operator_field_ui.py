@@ -594,16 +594,16 @@ def test_progress_stays_visible_until_late_file_hit(archivebox_daemon_server, br
                         '.public-pagination, #changelist .paginator, #changelist .action-total-count'
                     )].map(node => node.textContent.trim()).join('');
                 }, {once: true});
-                // Read the deadline and label in the same browser turn. The
+                // Read the timer and label in the same browser turn. The
                 // final fragment can replace this state between Playwright calls.
                 const observer = new MutationObserver(() => {
                     const earlyRows = document.querySelectorAll(rowSelector);
                     if (earlyRows.length !== 1 || !earlyRows[0].textContent.includes('Early metadata')) return;
                     const bar = document.querySelector('.archivebox-search-stream-status progress');
                     const status = bar?.closest('.archivebox-search-stream-status');
-                    if (!status || bar.max !== 30 || !bar.hasAttribute('value')) return;
+                    if (!status || !bar.getAttribute('aria-label')?.startsWith('Searching ') || bar.position !== -1) return;
                     if (!bar.checkVisibility({visibilityProperty: true}) || !bar.offsetWidth || !bar.offsetHeight) return;
-                    window.lateFileProgress = [status.textContent, Math.floor(bar.value)];
+                    window.lateFileProgress = [status.textContent, bar.getAttribute('aria-valuetext')];
                     observer.disconnect();
                 });
                 observer.observe(document.body, {subtree: true, childList: true, characterData: true});
@@ -651,7 +651,8 @@ def test_progress_stays_visible_until_late_file_hit(archivebox_daemon_server, br
         target = preview.get_attribute("src")
         progress_text = page.wait_for_function("window.lateFileProgress", timeout=5000).json_value()
         provider = display_plugin_name("search_backend_sqlite").removesuffix(" Search")
-        assert progress_text[0] == f"Searching {provider} {progress_text[1]}s/30s idle"
+        assert re.fullmatch(r"\d+s", progress_text[1])
+        assert progress_text[0] == f"Searching {provider} {progress_text[1]}"
         expect(rows.filter(has_text="Late content")).to_be_visible(timeout=30000)
         # Keep verification counts on the wire, separate from the toolbar's deadline.
         work = (json.loads(line[5:]) for line in stream.value.text().splitlines() if line.startswith("work "))

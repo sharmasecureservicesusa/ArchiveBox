@@ -478,7 +478,7 @@ body.model-snapshot.change-list .snapshot-library #changelist .changelist-form-c
 .folder-query[hidden]{display:none}
 
 /* Keep the track in place as the database and index take turns. */
-.archivebox-search-stream-status>span:first-child{display:inline-block;min-width:min(11.5em,42vw)}
+.archivebox-search-stream-status>span:first-child:not(:empty){display:inline-block;min-width:min(11.5em,42vw)}
 .search-phase-time{margin-inline-start:.5em;color:var(--body-quiet-color,#667085);font-variant-numeric:tabular-nums;white-space:nowrap}
 .archivebox-search-stream-status progress{width:4rem;max-width:20vw;height:.875rem;vertical-align:middle;accent-color:var(--archivebox-accent)}
 
